@@ -13,6 +13,8 @@ export function mapSaleCreateDto(formValue: SaleForm) {
     idGuia: formValue.guia_id ?? null,
     idCotizacion: formValue.cot_id ?? null,
     fechaEmision: formValue.fecha_emision!,
+    // Al crédito: vencimiento de la cuota que se declara en la factura.
+    fechaVencimiento: formValue.fecha_vencimiento || null,
     afectaStock: formValue.afecta_stock ?? true,
     descuento: formValue.venta_descuento ?? 0,
     montoAlCuenta: formValue.monto_acuenta ?? 0,

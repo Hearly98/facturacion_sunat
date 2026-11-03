@@ -102,4 +102,12 @@ describe('CreditNoteModalComponent', () => {
     expect(emitted).toEqual([false, true]);
     expect(component.sale).toBeNull();
   });
+
+  it('sobre una factura dirige a la bandeja de facturas', () => {
+    component.sale = { id: 11, numero_completo: 'F001-00000002', documento_codigo: '01' } as SaleListItemModel;
+    expect(component.esFactura()).toBeTrue();
+
+    component.sale = sale;
+    expect(component.esFactura()).toBeFalse();
+  });
 });

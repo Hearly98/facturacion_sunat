@@ -177,4 +177,10 @@ describe('mapSaleCreateDto', () => {
       expect(dto.detalles[0].precioVenta).toBe(0);
     });
   });
+
+  it('envía la fecha de vencimiento (la cuota de una factura al crédito vence en esa fecha)', () => {
+    const dto = mapSaleCreateDto({ fecha_vencimiento: '2026-12-03', detalles: [] } as any);
+
+    expect(dto.fechaVencimiento).toBe('2026-12-03');
+  });
 });

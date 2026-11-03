@@ -58,7 +58,9 @@ import { SunatService, sunatErrorMessage } from '../core/services/sunat.service'
           </p>
           <c-alert color="info" class="mb-0">
             Su envío a SUNAT se gestiona en
-            <a routerLink="/emisiones/boletas" (click)="close()">Emisiones › Boletas electrónicas</a>,
+            <a [routerLink]="esFactura() ? '/emisiones/facturas' : '/emisiones/boletas'" (click)="close()"
+              >Emisiones › {{ esFactura() ? 'Facturas' : 'Boletas' }} electrónicas</a
+            >,
             según la política de envío de la empresa.
           </c-alert>
         } @else if (balance(); as b) {
@@ -68,10 +70,10 @@ import { SunatService, sunatErrorMessage } from '../core/services/sunat.service'
             <div class="form-check">
               <input class="form-check-input" type="radio" id="nc-01" value="01" [ngModel]="reason()" (ngModelChange)="reason.set($event)" [disabled]="!b.canCancel" />
               <label class="form-check-label" for="nc-01">
-                01 · Anulación de la operación <span class="text-muted small">(revierte toda la boleta)</span>
+                01 · Anulación de la operación <span class="text-muted small">(revierte todo el comprobante)</span>
               </label>
               @if (!b.canCancel) {
-                <div class="small text-muted">No disponible: la boleta ya tiene notas de crédito.</div>
+                <div class="small text-muted">No disponible: el comprobante ya tiene notas de crédito.</div>
               }
             </div>
             <div class="form-check">
@@ -161,6 +163,11 @@ export class CreditNoteModalComponent {
   }
   get sale(): SaleListItemModel | null {
     return this.#sale;
+  }
+
+  /** La nota sigue al comprobante: FC01 sobre facturas, BC01 sobre boletas. */
+  esFactura(): boolean {
+    return this.#sale?.documento_codigo === '01';
   }
 
   /** Se emite al cerrar; `true` si se creó una nota (para refrescar el listado). */

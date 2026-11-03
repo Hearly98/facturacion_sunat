@@ -75,6 +75,8 @@ test('Venta: crear standalone con afecta stock, listar y ver en Historial', asyn
 test('Venta a crédito nace Pendiente (no autocompleta)', async ({ page }) => {
   await fillVentaBase(page);
   await page.locator('#mp_cod').selectOption({ label: 'CREDITO' });
+  // Toda venta al crédito necesita vencimiento (en facturas, además, SUNAT lo exige).
+  await page.locator('#fecha_vencimiento').fill(new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10));
 
   await addProducto(page, 'Arroz');
 
