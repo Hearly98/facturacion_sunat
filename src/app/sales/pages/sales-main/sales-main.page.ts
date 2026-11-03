@@ -49,6 +49,7 @@ import { CustomerService } from 'src/app/customer/core/services/customer.service
 import { SucursalService } from 'src/app/sucursal/core/services/sucursal.service';
 import { ProductService } from 'src/app/products/core/services/product.service';
 import { PaymentMethodService } from 'src/app/payment-method/core/services/payment-method.service';
+import { PaymentMethod } from 'src/app/payment-method/core/models/payment-method.model';
 import { DocumentTypeService } from 'src/app/document-type/core/services/document-type.service';
 import { OrganizationService } from 'src/app/organization/core/services/organization.service';
 import { DateRangePickerComponent } from '@shared/components/date-range-picker/date-range-picker.component';
@@ -71,6 +72,7 @@ import { shippingGuideFromApi } from 'src/app/shipping-guide/helpers';
 /** Lo que el usuario ve cuando falta algo, en el orden de la pantalla. */
 const SALE_LABELS: Record<string, string> = {
   doc_id: 'Tipo de documento',
+  fecha_vencimiento: 'Fecha de vencimiento (venta al crédito)',
   suc_id: 'Sucursal',
   almacen_id: 'Almacén (la venta afecta stock)',
   mp_cod: 'Tipo de pago',
@@ -136,9 +138,9 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
   public sales: SaleListItemModel[] = [];
   public creditNoteSale = signal<SaleListItemModel | null>(null);
 
-  /** Boletas no anuladas con nota; la elegibilidad real (saldo, emisión) la decide el backend. */
+  /** Facturas y boletas no anuladas con nota; la elegibilidad real (saldo, emisión) la decide el backend. */
   canIssueCreditNote(sale: SaleListItemModel): boolean {
-    return sale.documento_codigo === '03' && sale.estado_id !== SALE_STATE_CANCELLED_BY_CREDIT_NOTE;
+    return ['01', '03'].includes(sale.documento_codigo ?? '') && sale.estado_id !== SALE_STATE_CANCELLED_BY_CREDIT_NOTE;
   }
   public totalList = 0;
   public pageList = new PageParamsModel(1, 10);
@@ -148,6 +150,8 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
   public selectedProduct: any = null;
   public saleId = signal<number | null>(null);
   public showFechaVencimiento = signal(false);
+  /** Métodos de pago completos: el combo guarda el id y el crédito se reconoce por su código. */
+  public paymentMethods = signal<PaymentMethod[]>([]);
 
   public title = signal<string>('Historial de Ventas');
 
@@ -211,9 +215,7 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
     this.form.patchValue({ vendedor_id: this.#authService.user()?.id ?? null });
     this.loadSelectCombos();
 
-    this.form.get('mp_cod')?.valueChanges.subscribe((value) => {
-      this.showFechaVencimiento.set(value === 'CRDT');
-    });
+    this.form.get('mp_cod')?.valueChanges.subscribe((value) => this.onPaymentMethodChange(value));
 
     this.form.get('suc_id')?.valueChanges.subscribe((value) => {
       if (value) {
@@ -339,6 +341,21 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
     });
   }
 
+  /**
+   * Al crédito, la venta necesita fecha de vencimiento: es la fecha de la cuota que se declara
+   * en la factura. Antes se comparaba el id del combo con 'CRDT' y el campo nunca aparecía.
+   */
+  onPaymentMethodChange(value: unknown) {
+    const metodo = this.paymentMethods().find((m) => m.id === Number(value));
+    const credito = metodo?.code === 'CRDT';
+    this.showFechaVencimiento.set(credito);
+
+    const vencimiento = this.form.get('fecha_vencimiento')!;
+    vencimiento.setValidators(credito ? [Validators.required] : []);
+    if (!credito) vencimiento.setValue(null, { emitEvent: false });
+    vencimiento.updateValueAndValidity({ emitEvent: false });
+  }
+
   private applyAlmacenRequired(afectaStock: boolean | null) {
     const almacen = this.form.get('almacen_id')!;
     almacen.setValidators(afectaStock ? [Validators.required] : []);
@@ -429,7 +446,9 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
       prod_nom: [{ value: this.selectedProduct.nombre, disabled: true }],
       prod_cod_interno: [this.selectedProduct.codigo],
       unidad: [this.selectedProduct.unidad],
-      precio_unitario: [{ value: this.selectedProduct.pventa ?? null }],
+      // Valor plano: FormBuilder solo desenvuelve { value, disabled }; con { value } solo,
+      // el control guardaba el objeto y el backend lo rechazaba.
+      precio_unitario: [this.selectedProduct.pventa != null ? Number(this.selectedProduct.pventa) : null],
       precio_venta: [{ value: null, disabled: true }],
       dscto: [null],
     });
@@ -486,6 +505,7 @@ export class SalesMainPage extends BaseSearchComponent implements OnInit {
 
     this.#paymentMethod.getAll().subscribe({
       next: (response) => {
+        this.paymentMethods.set(response.data);
         this.paymentMethodOptions.set(
           response.data.map((item) => ({ value: item.id, label: item.name }))
         );
