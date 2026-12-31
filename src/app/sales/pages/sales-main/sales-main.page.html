@@ -247,8 +247,15 @@
                     </c-col>
                     @if (showFechaVencimiento()) {
                       <c-col md="3">
-                        <label for="fecha_vencimiento" class="form-label">Fecha Vencimiento</label>
-                        <input type="date" id="fecha_vencimiento" class="form-control" formControlName="fecha_vencimiento" />
+                        <label for="fecha_vencimiento" class="form-label">Fecha Vencimiento <span class="text-danger">*</span></label>
+                        <input
+                          type="date"
+                          id="fecha_vencimiento"
+                          class="form-control"
+                          formControlName="fecha_vencimiento"
+                          [min]="form.getRawValue().fecha_emision"
+                          title="Vencimiento de la cuota que se declara en la factura"
+                        />
                       </c-col>
                     }
                     <c-col md="12">

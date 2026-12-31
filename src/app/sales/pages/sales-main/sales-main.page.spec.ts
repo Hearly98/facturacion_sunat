@@ -274,6 +274,8 @@ describe('SalesMainPage', () => {
       expect(component.canIssueCreditNote(sale)).toBeTrue();
       expect(component.canIssueCreditNote({ ...sale, estado_id: 4 })).toBeFalse();
       expect(component.canIssueCreditNote({ ...sale, documento_codigo: '99' })).toBeFalse();
+      // Facturas también: SUNAT acepta notas FC01 sobre ellas.
+      expect(component.canIssueCreditNote({ ...sale, documento_codigo: '01' })).toBeTrue();
     });
 
     it('al cerrar el modal refresca solo si se creó una nota', () => {
@@ -285,6 +287,39 @@ describe('SalesMainPage', () => {
 
       component.onCreditNoteClosed(true);
       expect(saleService.search).toHaveBeenCalled();
+    });
+  });
+
+  describe('venta al crédito', () => {
+    beforeEach(() => {
+      component.paymentMethods.set([
+        { id: 1, code: 'CTD', name: 'CONTADO', active: true },
+        { id: 2, code: 'CRDT', name: 'CREDITO', active: true },
+      ]);
+    });
+
+    it('muestra y exige la fecha de vencimiento al elegir crédito (el combo guarda el id, no el código)', () => {
+      component.onPaymentMethodChange(2);
+
+      expect(component.showFechaVencimiento()).toBeTrue();
+      expect(component.form.get('fecha_vencimiento')!.hasError('required')).toBeTrue();
+
+      component.onPaymentMethodChange(1);
+      expect(component.showFechaVencimiento()).toBeFalse();
+      expect(component.form.get('fecha_vencimiento')!.valid).toBeTrue();
+    });
+  });
+
+  describe('addProductToDetail', () => {
+    it('el precio del producto queda como número, no como objeto { value }', () => {
+      // FormBuilder solo desenvuelve { value, disabled }: con { value } solo, el control guardaba
+      // el objeto entero y el backend respondía "precioVenta must be a number".
+      component.selectedProduct = { id: 3, nombre: 'Arroz', codigo: 'ARR-001', unidad: 'Kilogramo', pventa: '114.0000' };
+      component.form.patchValue({ prod_id: 3 });
+
+      component.addProductToDetail();
+
+      expect(component.detailsArray.at(0).getRawValue().precio_unitario).toBe(114);
     });
   });
 });
