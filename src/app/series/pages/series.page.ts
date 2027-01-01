@@ -1,4 +1,4 @@
-import { Component, inject, Inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, inject, Inject, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
@@ -20,6 +20,9 @@ import { SerieService } from '../core/services/serie.service';
 import { Serie } from '../core/models';
 import { SerieModalComponent } from '../components/serie-modal.component';
 import { StatusBadgeComponent } from '@shared/components/status-badge/status-badge.component';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-series',
@@ -37,19 +40,14 @@ import { StatusBadgeComponent } from '@shared/components/status-badge/status-bad
     PaginatorComponent,
     SerieModalComponent,
     StatusBadgeComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   template: `
-    <c-row>
-      <c-col>
-        <h4>{{ title }}</h4>
-      </c-col>
-       <c-col class="text-end">
-            <button cButton color="primary" (click)="openModal()">
-              <svg cIcon name="cilPlus"></svg>
-              Nueva Serie
-            </button>
-          </c-col>
-    </c-row>
+    <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+      <svg icon cIcon name="cilPlus"></svg>
+    </app-page-header>
 
     <c-card class="mt-3">
       <c-card-body>
@@ -67,7 +65,13 @@ import { StatusBadgeComponent } from '@shared/components/status-badge/status-bad
                 </tr>
               </thead>
               <tbody>
-                @if(series.length > 0){
+                @if (hasError()) {
+                <tr>
+                  <td colspan="7">
+                    <app-error-state (retry)="onSearch()"></app-error-state>
+                  </td>
+                </tr>
+                } @else if(series.length > 0){
 @for (serie of series; track serie.id) {
                 <tr>
                   <td>
@@ -98,7 +102,9 @@ import { StatusBadgeComponent } from '@shared/components/status-badge/status-bad
                 }
                 }@else {
                 <tr>
-                  <td colspan="6">No hay series registradas</td>
+                  <td colspan="7">
+                    <app-empty-state message="No hay series registradas"></app-empty-state>
+                  </td>
                 </tr>
                 }
 
@@ -121,6 +127,7 @@ export class SeriesPage extends BaseSearchComponent {
   @ViewChild('serieModal') serieModal!: SerieModalComponent;
   title = 'Series';
   series: Serie[] = [];
+  hasError = signal(false);
 
   #serieService = inject(SerieService);
   #confirmService = inject(ConfirmService);
@@ -142,11 +149,18 @@ export class SeriesPage extends BaseSearchComponent {
     this.#serieService.search(pageParams).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.series = response.data.items;
+        } else {
+          this.hasError.set(true);
+          this.series = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (error) => {
+        this.hasError.set(true);
+        this.series = [];
         this.#globalNotification.openToastAlert('Error', error.messages, 'danger');
       },
     });
