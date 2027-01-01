@@ -1,4 +1,4 @@
-import { Component, Inject, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -21,6 +21,9 @@ import { PaginatorComponent } from '../../../shared/components/paginator/paginat
 import { Category } from '../../core/models';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-category',
@@ -35,6 +38,9 @@ import { GlobalNotification } from '@shared/alerts/global-notification/global-no
     ReactiveFormsModule,
     CategoryNewEditModal,
     PaginatorComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent
   ],
   templateUrl: './category.html',
   styleUrl: './category.scss',
@@ -48,7 +54,7 @@ export class CategoryPage extends BaseSearchComponent implements OnInit {
   readonly #categoryService = inject(CategoryService);
   readonly #globalNotification = inject(GlobalNotification);
   public categories: Category[] = [];
-
+  public hasError = signal(false);
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.MARCA, viewContainerRef);
   }
@@ -74,13 +80,16 @@ export class CategoryPage extends BaseSearchComponent implements OnInit {
     const subscription = this.#categoryService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.categories = response.data.items;
         } else {
+          this.hasError.set(true);
           this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
         this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });

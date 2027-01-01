@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ViewChild, ViewContainerRef, inject } from '@angular/core';
+import { Component, Inject, OnInit, signal, ViewChild, ViewContainerRef, inject } from '@angular/core';
 import {
   RowComponent,
   ColComponent,
@@ -9,18 +9,21 @@ import {
 } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
-import { BaseSearchComponent } from '../../shared/base/search-base.component';
-import { MODULES } from '../../core/config/permissions/modules';
-import { TypedFormGroup } from '../../shared/types/types-form';
-import { FilterForm } from '../core/types/filter-form';
-import { buildFilterForm, filterSort, mapParams } from '../helpers';
-import { CurrencyService } from '../core/services/currency.service';
-import { Currency } from '../core/models';
-import { PageParamsModel } from '../../shared/models/query/page-params.model';
-import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
-import { CurrencyNewEditModalComponent } from '../components/currency-new-edit-modal.component';
+import { BaseSearchComponent } from '../../../shared/base/search-base.component';
+import { MODULES } from '../../../core/config/permissions/modules';
+import { TypedFormGroup } from '../../../shared/types/types-form';
+import { FilterForm } from '../../core/types/filter-form';
+import { buildFilterForm, filterSort, mapParams } from '../../helpers';
+import { CurrencyService } from '../../core/services/currency.service';
+import { Currency } from '../../core/models';
+import { PageParamsModel } from '../../../shared/models/query/page-params.model';
+import { PaginatorComponent } from '../../../shared/components/paginator/paginator.component';
+import { CurrencyNewEditModalComponent } from '../../components/currency-new-edit-modal.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-currency',
@@ -36,6 +39,9 @@ import { GlobalNotification } from '@shared/alerts/global-notification/global-no
     ReactiveFormsModule,
     PaginatorComponent,
     CurrencyNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './currency.page.html',
   styles: ``,
@@ -45,6 +51,7 @@ export class CurrencyPage extends BaseSearchComponent implements OnInit {
   public form!: TypedFormGroup<FilterForm>;
   public title = 'Monedas';
   public currencies: Currency[] = [];
+  public hasError = signal(false);
   readonly #formBuilder = inject(FormBuilder);
   readonly #service = inject(CurrencyService);
   readonly #confirmService = inject(ConfirmService);
@@ -74,14 +81,17 @@ export class CurrencyPage extends BaseSearchComponent implements OnInit {
     const subscription = this.#service.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.currencies = response.data.items as any;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response?.messages ?? response);
+        this.hasError.set(true);
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);

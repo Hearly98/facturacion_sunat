@@ -127,6 +127,46 @@ describe('BrandComponent', () => {
         'danger'
       );
     });
+
+    it('should flag hasError and show the alert when the response is invalid', () => {
+      const invalidResponse = { isValid: false, data: {} } as any;
+      brandServiceMock.search.and.returnValue(of(invalidResponse));
+
+      fixture.detectChanges();
+
+      expect(component.hasError()).toBeTrue();
+      expect(globalNotificationMock.openAlert).toHaveBeenCalledWith(invalidResponse);
+    });
+
+    it('should flag hasError when the request itself fails', () => {
+      brandServiceMock.search.and.returnValue(throwError(() => 'network error'));
+
+      fixture.detectChanges();
+
+      expect(component.hasError()).toBeTrue();
+    });
+
+    it('should clear hasError when a later search succeeds', () => {
+      brandServiceMock.search.and.returnValue(throwError(() => 'network error'));
+      fixture.detectChanges();
+
+      brandServiceMock.search.and.returnValue(of(mockSearchResponse));
+      component.onSearch();
+
+      expect(component.hasError()).toBeFalse();
+      expect(component.brands.length).toBe(2);
+    });
+
+    it('should render the error state instead of rows when the search fails', () => {
+      brandServiceMock.search.and.returnValue(throwError(() => 'network error'));
+
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('app-error-state')).not.toBeNull();
+      expect(el.querySelector('app-empty-state')).toBeNull();
+      expect(el.querySelectorAll('tbody tr td[colspan="3"]').length).toBe(1);
+    });
   });
 
   describe('onPageChange', () => {

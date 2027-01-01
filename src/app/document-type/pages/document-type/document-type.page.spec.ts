@@ -4,7 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DocumentTypeComponent } from './document-type.component';
+import { DocumentTypeComponent } from './document-type.page';
 
 describe('DocumentTypeComponent', () => {
   let component: DocumentTypeComponent;

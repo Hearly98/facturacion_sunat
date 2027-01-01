@@ -1,4 +1,4 @@
-import { Component, Inject, inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -21,6 +21,9 @@ import { PaymentMethod } from '../../core/models';
 import { buildFilterForm, filterSort, mapParams } from '../../helpers';
 import { FilterForm } from '../../core/types/filter-form';
 import { PaymentMethodNewEditModalComponent } from '../../components/payment-method-new-edit-modal/payment-method-new-edit-modal.component';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-payment-method',
@@ -35,19 +38,14 @@ import { PaymentMethodNewEditModalComponent } from '../../components/payment-met
     ReactiveFormsModule,
     PaginatorComponent,
     PaymentMethodNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   template: `
-    <c-row>
-      <c-col>
-        <h4>{{ title }}</h4>
-      </c-col>
-      <c-col class="text-end">
-        <button cButton color="primary" (click)="openModal()">
-          <svg cIcon name="cilPlus"></svg>
-          Nuevo Registro
-        </button>
-      </c-col>
-    </c-row>
+    <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+      <svg icon cIcon name="cilPlus"></svg>
+    </app-page-header>
 
     <c-card class="mt-3">
       <c-card-body>
@@ -112,9 +110,17 @@ import { PaymentMethodNewEditModalComponent } from '../../components/payment-met
                     <td>{{ paymentMethod.name }}</td>
                   </tr>
                 }
-                @if (paymentMethods.length === 0) {
+                @if (hasError()) {
                   <tr>
-                    <td colspan="3">No se encontraron datos</td>
+                    <td colspan="3">
+                      <app-error-state (retry)="onSearch()"></app-error-state>
+                    </td>
+                  </tr>
+                } @else if (paymentMethods.length === 0) {
+                  <tr>
+                    <td colspan="3">
+                      <app-empty-state message="No se encontraron datos"></app-empty-state>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -145,6 +151,7 @@ export class PaymentMethodComponent extends BaseSearchComponent {
   #paymentMethodService = inject(PaymentMethodService);
   #globalNotification = inject(GlobalNotification);
   public paymentMethods: PaymentMethod[] = [];
+  public hasError = signal(false);
 
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.PAYMENT_METHOD, viewContainerRef);
@@ -171,13 +178,18 @@ export class PaymentMethodComponent extends BaseSearchComponent {
     const subscription = this.#paymentMethodService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.paymentMethods = response.data.items;
         } else {
+          this.hasError.set(true);
+          this.paymentMethods = [];
           this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
+        this.paymentMethods = [];
         this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });

@@ -59,11 +59,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if (products.length == 0) {
+                        @if (hasError()) {
                         <tr>
-                            <td colspan="5">No hay datos</td>
+                            <td colspan="5">
+                                <app-error-state (retry)="onSearch()"></app-error-state>
+                            </td>
                         </tr>
-                        } @else { @for (product of products; track $index) {
+                        } @else if(products.length > 0) { @for (product of products; track $index) {
                         <tr>
                             <td>
                                 <button
@@ -89,7 +91,15 @@
                             <td>{{ product.name }}</td>
                             <td>--</td>
                         </tr>
-                        } }
+                        } } @else {
+                        <tr>
+                            <td colspan="5">
+                                <app-empty-state
+                                    message="No hay Productos registrados"
+                                ></app-empty-state>
+                            </td>
+                        </tr>
+                        }
                     </tbody>
                 </table>
                 <app-paginator

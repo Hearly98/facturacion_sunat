@@ -1,4 +1,4 @@
-import { Component, Inject, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -22,6 +22,9 @@ import { BancoNewEditModal } from '../../components/banco-new-edit-modal/banco-n
 import { Banco } from '../../core/models';
 import { BancoFilterForm } from '../../core/types';
 import { buildBancoFilterForm, bancoMapFilterParams, bancoFilterSort } from '../../helpers';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-banco',
@@ -38,6 +41,9 @@ import { buildBancoFilterForm, bancoMapFilterParams, bancoFilterSort } from '../
     ReactiveFormsModule,
     BancoNewEditModal,
     PaginatorComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './banco.html',
   styleUrl: './banco.scss',
@@ -47,6 +53,7 @@ export class BancoComponent extends BaseSearchComponent implements OnInit {
   public form!: TypedFormGroup<BancoFilterForm>;
   public title = 'Bancos';
   public bancos: Banco[] = [];
+  public hasError = signal(false);
 
   readonly #formBuilder = inject(FormBuilder);
   readonly #bancoService = inject(BancoService);
@@ -79,11 +86,18 @@ export class BancoComponent extends BaseSearchComponent implements OnInit {
     const subscription = this.#bancoService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.bancos = response.data.items || [];
           this.total = response.data.total;
+        } else {
+          this.hasError.set(true);
+          this.bancos = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
+        this.bancos = [];
         this.#globalNotification.openToastAlert('Error al buscar', response.message, 'danger');
       },
     });

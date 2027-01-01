@@ -1,4 +1,4 @@
-import { Component, Inject, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -26,6 +26,9 @@ import {
   brandFilterSort,
 } from '../../helpers';
 import { BrandFilterForm } from '../../core/types';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-brand',
@@ -42,6 +45,9 @@ import { BrandFilterForm } from '../../core/types';
     ReactiveFormsModule,
     BrandNewEditModal,
     PaginatorComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './brand.html',
   styleUrl: './brand.scss',
@@ -55,6 +61,7 @@ export class BrandComponent extends BaseSearchComponent implements OnInit {
   readonly #confirmService = inject(ConfirmService);
   readonly #globalNotification = inject(GlobalNotification);
   public brands: Brand[] = [];
+  public hasError = signal(false);
 
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.MARCA, viewContainerRef);
@@ -81,11 +88,16 @@ export class BrandComponent extends BaseSearchComponent implements OnInit {
     const subscription = this.#brandService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.brands = response.data.items || [];
           this.total = response.data.total;
+        } else {
+          this.hasError.set(true);
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
         this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });

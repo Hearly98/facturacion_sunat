@@ -43,7 +43,7 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
     PageHeaderComponent,
   ],
   template: `
-    <app-page-header [title]="title" actionLabel="Nuevo Cliente" (action)="openModal()">
+    <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
       <svg icon cIcon name="cilPlus"></svg>
     </app-page-header>
 
@@ -59,8 +59,8 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
               <svg cIcon name="cilSearch"></svg>
               Buscar
             </button>
-            <button cButton color="danger" (click)="onClean()">
-              <svg cIcon name="cilTrash"></svg>
+            <button cButton color="secondary" (click)="onClean()">
+              <svg cIcon name="cilX"></svg>
               Limpiar
             </button>
           </c-col>

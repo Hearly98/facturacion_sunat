@@ -1,4 +1,4 @@
-import { Component, Inject, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ButtonDirective,
@@ -26,6 +26,8 @@ import { SucursalService } from '../../../sucursal/core/services/sucursal.servic
 import { Sucursal } from '../../../sucursal/core/models';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-products',
@@ -41,6 +43,8 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
     ReactiveFormsModule,
     ProductNewEditModal,
     PaginatorComponent,
+    ErrorStateComponent,
+    EmptyStateComponent
   ],
   templateUrl: './products.html',
   styleUrl: './products.scss',
@@ -58,6 +62,7 @@ export class Products extends BaseSearchComponent implements OnInit {
   public products: Product[] = [];
   public categories: Category[] = [];
   public sucursales: Sucursal[] = [];
+  public hasError = signal(false);
 
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.PRODUCT, viewContainerRef);
@@ -90,13 +95,16 @@ export class Products extends BaseSearchComponent implements OnInit {
     const subscription = this.#productService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.products = response.data.items;
         } else {
+          this.hasError.set(true);
           console.error(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
         console.error(response.messages);
       },
     });
@@ -108,9 +116,7 @@ export class Products extends BaseSearchComponent implements OnInit {
   }
 
   onClean() {
-    this.form.reset({
-      order: 'desc',
-    });
+    this.form.reset();
     this.onSearch();
   }
 

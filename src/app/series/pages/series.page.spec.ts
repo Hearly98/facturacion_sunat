@@ -98,6 +98,36 @@ describe('SeriesPage', () => {
 
       expect(globalNotificationMock.openToastAlert).toHaveBeenCalledWith('Error', 'boom', 'danger');
     });
+
+    it('should flag hasError and show the alert when the response is invalid', () => {
+      const invalidResponse = { isValid: false, messages: ['Error en búsqueda'] } as any;
+      serieServiceMock.search.and.returnValue(of(invalidResponse));
+
+      fixture.detectChanges();
+
+      expect(component.hasError()).toBeTrue();
+      expect(globalNotificationMock.openAlert).toHaveBeenCalledWith(invalidResponse);
+    });
+
+    it('should clear hasError when a later search succeeds', () => {
+      serieServiceMock.search.and.returnValue(throwError(() => ({ messages: 'boom' })));
+      fixture.detectChanges();
+
+      serieServiceMock.search.and.returnValue(of({ isValid: true, data: { items: [], total: 0 } } as any));
+      component.onSearch();
+
+      expect(component.hasError()).toBeFalse();
+    });
+
+    it('should render app-error-state instead of rows when the search fails', () => {
+      serieServiceMock.search.and.returnValue(throwError(() => ({ messages: 'boom' })));
+
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('app-error-state')).not.toBeNull();
+      expect(el.querySelector('app-empty-state')).toBeNull();
+    });
   });
 
   describe('onPageChange', () => {

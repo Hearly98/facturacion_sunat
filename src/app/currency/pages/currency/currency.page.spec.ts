@@ -6,13 +6,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { CurrencyPage } from './currency.page';
-import { CurrencyService } from '../core/services/currency.service';
-import { CurrencyNewEditModalComponent } from '../components/currency-new-edit-modal.component';
+import { CurrencyService } from '../../core/services/currency.service';
+import { CurrencyNewEditModalComponent } from '../../components/currency-new-edit-modal.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
-import { Currency } from '../core/models';
-import { ResponseDto } from '../../shared/models/api/response.dto';
-import { QueryResultsModel } from '../../shared/models/query/query-results.model';
+import { Currency } from '../../core/models';
+import { ResponseDto } from '@shared/models/api/response.dto';
+import { QueryResultsModel } from '@shared/models/query/query-results.model';
 
 describe('CurrencyPage', () => {
   let component: CurrencyPage;
@@ -104,19 +104,48 @@ describe('CurrencyPage', () => {
       }, 100);
     });
 
-    it('should handle search error', (done) => {
+    it('should flag hasError and show the alert when the response is invalid', () => {
+      const invalidResponse = { isValid: false, messages: ['Error en búsqueda'] } as any;
+      currencyServiceMock.search.and.returnValue(of(invalidResponse));
+
       fixture.detectChanges();
 
-      const errorResponse = { isValid: false, messages: ['Error en búsqueda'] };
-      currencyServiceMock.search.and.returnValue(of(errorResponse as any));
+      expect(component.hasError()).toBeTrue();
+      expect(globalNotificationMock.openAlert).toHaveBeenCalledWith(invalidResponse);
+    });
 
-      spyOn(console, 'error');
+    it('should flag hasError when the request itself fails', () => {
+      currencyServiceMock.search.and.returnValue(throwError(() => 'network error'));
+
+      fixture.detectChanges();
+
+      expect(component.hasError()).toBeTrue();
+      expect(globalNotificationMock.openToastAlert).toHaveBeenCalledWith(
+        'Error al buscar',
+        'network error',
+        'danger'
+      );
+    });
+
+    it('should clear hasError when a later search succeeds', () => {
+      currencyServiceMock.search.and.returnValue(throwError(() => 'network error'));
+      fixture.detectChanges();
+
+      currencyServiceMock.search.and.returnValue(of(mockSearchResponse));
       component.onSearch();
 
-      setTimeout(() => {
-        expect(console.error).toHaveBeenCalled();
-        done();
-      }, 100);
+      expect(component.hasError()).toBeFalse();
+      expect(component.currencies.length).toBe(2);
+    });
+
+    it('should render app-error-state instead of rows when the search fails', () => {
+      currencyServiceMock.search.and.returnValue(throwError(() => 'network error'));
+
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('app-error-state')).not.toBeNull();
+      expect(el.querySelector('app-empty-state')).toBeNull();
     });
 
     it('should update pagination and filter values', () => {

@@ -58,8 +58,8 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
               <svg cIcon name="cilSearch"></svg>
               Buscar
             </button>
-            <button cButton color="danger" (click)="onClean()">
-              <svg cIcon name="cilTrash"></svg>
+            <button cButton color="secondary" (click)="onClean()">
+              <svg cIcon name="cilX"></svg>
               Limpiar
             </button>
           </c-col>
@@ -82,7 +82,7 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
               <tbody>
                 @if (hasError()) {
                   <tr>
-                    <td colspan="2">
+                    <td colspan="3">
                       <app-error-state (retry)="onSearch()"></app-error-state>
                     </td>
                   </tr>
@@ -109,7 +109,7 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
                   }
                 } @else {
                   <tr>
-                    <td colspan="2">
+                    <td colspan="3">
                       <app-empty-state message="No hay proveedores registrados"></app-empty-state>
                     </td>
                   </tr>

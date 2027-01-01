@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ViewChild, ViewContainerRef, inject } from '@angular/core';
+import { Component, Inject, OnInit, signal, ViewChild, ViewContainerRef, inject } from '@angular/core';
 import {
   RowComponent,
   ColComponent,
@@ -21,6 +21,9 @@ import { OrganizationNewEditModalComponent } from '../components/organization-ne
 import { GetOrganization } from '../core/models/get-organization.model';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-organization',
@@ -36,19 +39,14 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
     ReactiveFormsModule,
     PaginatorComponent,
     OrganizationNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   template: `
-    <c-row>
-      <c-col>
-        <h4>{{ title }}</h4>
-      </c-col>
-      <c-col class="text-end">
-        <button cButton color="primary" (click)="openModal()">
-          <svg cIcon name="cilPlus"></svg>
-          Nuevo Registro
-        </button>
-      </c-col>
-    </c-row>
+    <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+      <svg icon cIcon name="cilPlus"></svg>
+    </app-page-header>
 
     <c-card class="mt-3">
       <c-card-body>
@@ -104,6 +102,19 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
                   <td>{{ item.ruc }}</td>
                 </tr>
                 }
+                @if (hasError()) {
+                <tr>
+                  <td colspan="3">
+                    <app-error-state (retry)="onSearch()"></app-error-state>
+                  </td>
+                </tr>
+                } @else if (organizations.length === 0) {
+                <tr>
+                  <td colspan="3">
+                    <app-empty-state message="No hay empresas registradas"></app-empty-state>
+                  </td>
+                </tr>
+                }
               </tbody>
             </table>
             <app-paginator
@@ -127,6 +138,7 @@ export class OrganizationPage extends BaseSearchComponent implements OnInit {
   public form!: TypedFormGroup<FilterForm>;
   public title = 'Empresas';
   public organizations: GetOrganization[] = [];
+  public hasError = signal(false);
   #formBuilder = inject(FormBuilder);
   #service = inject(OrganizationService);
   #confirmService = inject(ConfirmService);
@@ -156,14 +168,19 @@ export class OrganizationPage extends BaseSearchComponent implements OnInit {
     const subscription = this.#service.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.organizations = response.data.items as any;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.organizations = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response?.messages ?? response);
+        this.hasError.set(true);
+        this.organizations = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);

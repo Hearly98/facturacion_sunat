@@ -1,5 +1,5 @@
 export interface UnitOfMeasureDto {
-  id: number | null;
+  id: number;
   codigo: string;
   nombre: string;
   abreviatura: string;

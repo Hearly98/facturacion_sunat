@@ -1,4 +1,4 @@
-import { Component, Inject, inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -21,6 +21,9 @@ import { Sucursal } from '../../core/models';
 import { PaginatorComponent } from '../../../shared/components/paginator/paginator.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-category',
@@ -35,6 +38,9 @@ import { GlobalNotification } from '@shared/alerts/global-notification/global-no
     ReactiveFormsModule,
     SucursalNewEditModal,
     PaginatorComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './sucursal.html',
   styleUrl: './sucursal.scss',
@@ -46,6 +52,7 @@ export class SucursalPage extends BaseSearchComponent {
   public title = 'Sucursales';
   #sucursalService = inject(SucursalService);
   public sucursals: Sucursal[] = [];
+  public hasError = signal(false);
   #confirmService = inject(ConfirmService);
   #globalNotification = inject(GlobalNotification);
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
@@ -73,14 +80,19 @@ export class SucursalPage extends BaseSearchComponent {
     const subscription = this.#sucursalService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.sucursals = response.data.items;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.sucursals = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response.messages);
+        this.hasError.set(true);
+        this.sucursals = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);
