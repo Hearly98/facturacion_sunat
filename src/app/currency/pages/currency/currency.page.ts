@@ -9,16 +9,16 @@ import {
 } from '@coreui/angular';
 import { IconDirective } from '@coreui/icons-angular';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
-import { BaseSearchComponent } from '../../shared/base/search-base.component';
-import { MODULES } from '../../core/config/permissions/modules';
-import { TypedFormGroup } from '../../shared/types/types-form';
-import { FilterForm } from '../core/types/filter-form';
-import { buildFilterForm, filterSort, mapParams } from '../helpers';
-import { CurrencyService } from '../core/services/currency.service';
-import { Currency } from '../core/models';
-import { PageParamsModel } from '../../shared/models/query/page-params.model';
-import { PaginatorComponent } from '../../shared/components/paginator/paginator.component';
-import { CurrencyNewEditModalComponent } from '../components/currency-new-edit-modal.component';
+import { BaseSearchComponent } from '../../../shared/base/search-base.component';
+import { MODULES } from '../../../core/config/permissions/modules';
+import { TypedFormGroup } from '../../../shared/types/types-form';
+import { FilterForm } from '../../core/types/filter-form';
+import { buildFilterForm, filterSort, mapParams } from '../../helpers';
+import { CurrencyService } from '../../core/services/currency.service';
+import { Currency } from '../../core/models';
+import { PageParamsModel } from '../../../shared/models/query/page-params.model';
+import { PaginatorComponent } from '../../../shared/components/paginator/paginator.component';
+import { CurrencyNewEditModalComponent } from '../../components/currency-new-edit-modal.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 
