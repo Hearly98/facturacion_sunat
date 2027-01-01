@@ -32,6 +32,9 @@ import {
 import { PaginatorComponent } from 'src/app/shared/components/paginator/paginator.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-unit-of-measure',
@@ -47,6 +50,9 @@ import { GlobalNotification } from '@shared/alerts/global-notification/global-no
     PaginatorComponent,
     TableDirective,
     UnitOfMeasureNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent
   ],
   templateUrl: './unit-of-measure.component.html',
 })
@@ -62,7 +68,7 @@ export class UnitOfMeasurePage extends BaseSearchComponent implements OnInit {
   public sucursales: Sucursal[] = [];
   readonly #confirmService = inject(ConfirmService);
   readonly #globalNotification = inject(GlobalNotification);
-
+  public hasError = signal(false);
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.UNIT_OF_MEASURE, viewContainerRef);
   }
@@ -93,13 +99,16 @@ export class UnitOfMeasurePage extends BaseSearchComponent implements OnInit {
     const subscription = this.#unitOfMeasureService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.units = response.data.items;
         } else {
+          this.hasError.set(true);
           this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
+        this.hasError.set(true);
         this.#globalNotification.openToastAlert('Error', response.message, 'danger');
       },
     });

@@ -97,7 +97,7 @@ export const routes: Routes = [
       {
         path: 'unidad-medida',
         loadComponent: () =>
-          import('./unit-of-measure/pages/view/unit-of-measure.component').then(
+          import('./unit-of-measure/pages/unit-of-measure/unit-of-measure.component').then(
             (m) => m.UnitOfMeasurePage,
           ),
         data: {
