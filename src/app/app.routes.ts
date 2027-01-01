@@ -51,7 +51,7 @@ export const routes: Routes = [
       {
         path: 'tipo-documento',
         loadComponent: () =>
-          import('./document-type/pages/document-type/document-type.component').then(
+          import('./document-type/pages/document-type/document-type.page').then(
             (m) => m.DocumentTypeComponent,
           ),
         data: {
@@ -67,7 +67,7 @@ export const routes: Routes = [
       },
       {
         path: 'monedas',
-        loadComponent: () => import('./currency/pages/currency.page').then((m) => m.CurrencyPage),
+        loadComponent: () => import('./currency/pages/currency/currency.page').then((m) => m.CurrencyPage),
         data: {
           title: 'Moneda',
         },

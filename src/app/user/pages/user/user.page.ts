@@ -60,8 +60,8 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
               <svg cIcon name="cilSearch"></svg>
               Buscar
             </button>
-            <button cButton color="danger" (click)="onClean()">
-              <svg cIcon name="cilTrash"></svg>
+            <button cButton color="secondary" (click)="onClean()">
+              <svg cIcon name="cilX"></svg>
               Limpiar
             </button>
           </c-col>
