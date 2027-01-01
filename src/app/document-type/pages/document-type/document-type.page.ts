@@ -122,7 +122,7 @@ import { ErrorStateComponent } from '@shared/components/error-state';
                 } @else {
                   <tr>
                     <td colspan="2">
-                      <app-empty-state message="No hay Tipo Dcumento registrados"></app-empty-state>
+                      <app-empty-state message="No hay Tipo Documento registrados"></app-empty-state>
                     </td>
                   </tr>
                 }
