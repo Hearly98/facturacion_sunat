@@ -43,7 +43,7 @@ import { PageHeaderComponent } from '@shared/components/page-header/page-header.
     PageHeaderComponent,
   ],
   template: `
-    <app-page-header [title]="title" actionLabel="Nuevo Cliente" (action)="openModal()">
+    <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
       <svg icon cIcon name="cilPlus"></svg>
     </app-page-header>
 
