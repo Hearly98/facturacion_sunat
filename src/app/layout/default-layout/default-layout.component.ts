@@ -20,7 +20,7 @@ import { DefaultFooterComponent, DefaultHeaderComponent } from './';
 import { MenuOptionsNavService } from '../../menu-options/services/menu-options-nav.service';
 
 @Component({
-  selector: 'app-dashboard',
+  selector: 'app-default-layout',
   templateUrl: './default-layout.component.html',
   styleUrls: ['./default-layout.component.scss'],
   imports: [
