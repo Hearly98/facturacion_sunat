@@ -1,14 +1,6 @@
-<c-row class="mb-3">
-  <c-col>
-    <h4>{{ title }}</h4>
-  </c-col>
-  <c-col class="text-end">
-    <button cButton color="primary" (click)="openModal()">
-      <svg cIcon name="cilPlus"></svg>
-      Nuevo Banco
-    </button>
-  </c-col>
-</c-row>
+<app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+  <svg icon cIcon name="cilPlus"></svg>
+</app-page-header>
 
 <c-card class="mb-3">
   <c-card-body>
@@ -67,9 +59,17 @@
             <td>{{ banco.accountType }}</td>
           </tr>
         }
-        @if (bancos.length === 0) {
+        @if (hasError()) {
           <tr>
-            <td colspan="4">No se encontraron bancos</td>
+            <td colspan="4">
+              <app-error-state (retry)="onSearch()"></app-error-state>
+            </td>
+          </tr>
+        } @else if (bancos.length === 0) {
+          <tr>
+            <td colspan="4">
+              <app-empty-state message="No se encontraron bancos"></app-empty-state>
+            </td>
           </tr>
         }
       </tbody>

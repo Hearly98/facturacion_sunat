@@ -114,6 +114,36 @@ describe('BancoComponent', () => {
         'danger'
       );
     });
+
+    it('should flag hasError and show the alert when the response is invalid', () => {
+      const invalidResponse = { isValid: false, data: {} } as any;
+      bancoServiceMock.search.and.returnValue(of(invalidResponse));
+
+      fixture.detectChanges();
+
+      expect(component.hasError()).toBeTrue();
+      expect(globalNotificationMock.openAlert).toHaveBeenCalledWith(invalidResponse);
+    });
+
+    it('should clear hasError when a later search succeeds', () => {
+      bancoServiceMock.search.and.returnValue(throwError(() => ({ message: 'boom' })));
+      fixture.detectChanges();
+
+      bancoServiceMock.search.and.returnValue(of(mockSearchResponse));
+      component.onSearch();
+
+      expect(component.hasError()).toBeFalse();
+    });
+
+    it('should render app-error-state instead of rows when the search fails', () => {
+      bancoServiceMock.search.and.returnValue(throwError(() => ({ message: 'boom' })));
+
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('app-error-state')).not.toBeNull();
+      expect(el.querySelector('app-empty-state')).toBeNull();
+    });
   });
 
   describe('onPageChange', () => {
