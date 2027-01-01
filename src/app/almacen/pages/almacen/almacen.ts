@@ -1,5 +1,5 @@
 import { AlmacenModalNewEdit } from './../../components/almacen-modal-new-edit/almacen-modal-new-edit';
-import { Component, Inject, inject, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   ButtonGroupModule,
@@ -30,6 +30,8 @@ import { CommonModule } from '@angular/common';
 import { Sucursal } from '../../../sucursal/core/models';
 import { buildFilterForm, filterSort, mapParams } from '../../helpers';
 import { Router } from '@angular/router';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-almacen',
@@ -48,6 +50,8 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     AlmacenModalNewEdit,
     PaginatorComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
     FormSelectDirective,
     FormLabelDirective,
     BadgeComponent,
@@ -65,6 +69,7 @@ export class AlmacenComponent extends BaseSearchComponent implements OnInit{
   readonly #router = inject(Router);
 
   public almacenes: GetAlmacenModel[] = [];
+  public hasError = signal(false);
   public sucursales: Sucursal[] = [];
   public viewMode: 'cards' | 'table' = 'cards';
 
@@ -103,14 +108,19 @@ export class AlmacenComponent extends BaseSearchComponent implements OnInit{
     const subscription = this.#almacenService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.almacenes = response.data.items;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.almacenes = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response.messages);
+        this.hasError.set(true);
+        this.almacenes = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);

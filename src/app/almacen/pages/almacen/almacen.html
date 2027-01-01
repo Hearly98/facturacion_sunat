@@ -131,10 +131,13 @@
               </c-card>
             </c-col>
           </c-row>
-          <div *ngIf="almacenes.length === 0" class="text-center py-5">
-            <svg cIcon name="cil-storage" size="3xl" class="text-secondary mb-3"></svg>
-            <p class="text-secondary">No se encontraron resultados</p>
-          </div>
+          @if (hasError()) {
+            <app-error-state (retry)="onSearch()"></app-error-state>
+          } @else if (almacenes.length === 0) {
+            <app-empty-state message="No se encontraron resultados">
+              <svg icon cIcon name="cil-storage"></svg>
+            </app-empty-state>
+          }
         </div>
 
         <div *ngIf="viewMode === 'table'" class="table-responsive">
@@ -203,9 +206,17 @@
                   </td>
                 </tr>
               }
-              @if (almacenes.length === 0) {
+              @if (hasError()) {
                 <tr>
-                  <td colspan="4">No se encontraron resultados</td>
+                  <td colspan="4">
+                    <app-error-state (retry)="onSearch()"></app-error-state>
+                  </td>
+                </tr>
+              } @else if (almacenes.length === 0) {
+                <tr>
+                  <td colspan="4">
+                    <app-empty-state message="No se encontraron resultados"></app-empty-state>
+                  </td>
                 </tr>
               }
             </tbody>
