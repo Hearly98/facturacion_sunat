@@ -1,14 +1,6 @@
-   <c-row>
-        <c-col>
-          <h4>{{ title }}</h4>
-        </c-col>
-        <c-col class="text-end">
-          <button cButton color="primary" (click)="openModal()">
-            <svg cIcon name="cilPlus"></svg>
-            Nuevo Registro
-          </button>
-        </c-col>
-      </c-row>
+   <app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+        <svg icon cIcon name="cilPlus"></svg>
+      </app-page-header>
 
       <c-row class="mt-4">
         <c-col>
@@ -39,9 +31,17 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @if(documents.length == 0){
+                      @if (hasError()) {
                       <tr>
-                        <td colspan="3" class="text-start">No hay datos</td>
+                        <td colspan="3">
+                          <app-error-state (retry)="onSearch()"></app-error-state>
+                        </td>
+                      </tr>
+                      } @else if (documents.length == 0) {
+                      <tr>
+                        <td colspan="3">
+                          <app-empty-state message="No hay datos"></app-empty-state>
+                        </td>
                       </tr>
                       } @else {
                       @for (item of documents; track $index) {

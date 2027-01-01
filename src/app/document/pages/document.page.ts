@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ViewChild, ViewContainerRef, inject } from '@angular/core';
+import { Component, Inject, OnInit, signal, ViewChild, ViewContainerRef, inject } from '@angular/core';
 import {
   RowComponent,
   ColComponent,
@@ -21,6 +21,9 @@ import { PaginatorComponent } from '../../shared/components/paginator/paginator.
 import { DocumentNewEditModalComponent } from '../components/document-new-edit-modal.component';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-document',
@@ -36,6 +39,9 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
     ReactiveFormsModule,
     PaginatorComponent,
     DocumentNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './document.page.html',
   styles: ``,
@@ -45,6 +51,7 @@ export class DocumentPage extends BaseSearchComponent implements OnInit {
   public form!: TypedFormGroup<FilterForm>;
   public title = 'Documentos';
   public documents: Document[] = [];
+  public hasError = signal(false);
   #formBuilder = inject(FormBuilder);
   #service = inject(DocumentService);
   #confirmService = inject(ConfirmService);
@@ -75,13 +82,18 @@ export class DocumentPage extends BaseSearchComponent implements OnInit {
       next: (response) => {
         if (response.isValid) {
           this.total = response.data.total;
+          this.hasError.set(false);
           this.documents = response.data.items as any;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.documents = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response?.messages ?? response);
+        this.hasError.set(true);
+        this.documents = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);
