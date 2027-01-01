@@ -26,7 +26,7 @@ import { ErrorStateComponent } from '@shared/components/error-state';
 import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
-  selector: 'app-category',
+  selector: 'app-sucursal',
   imports: [
     RowComponent,
     ColComponent,
