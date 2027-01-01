@@ -21,6 +21,9 @@ import { User } from '../../core/models';
 import { buildFilterForm, filterSort, mapParams } from '../../helpers';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-user',
@@ -35,18 +38,13 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
     ReactiveFormsModule,
     PaginatorComponent,
     UserNewEditModalComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
-  template: `<c-row>
-      <c-col>
-        <h4>{{ title() }}</h4>
-      </c-col>
-      <c-col class="text-end">
-        <button cButton color="primary" (click)="openModal()">
-          <svg cIcon name="cilPlus"></svg>
-          Nuevo Registro
-        </button>
-      </c-col>
-    </c-row>
+  template: `<app-page-header [title]="title()" actionLabel="Nuevo Registro" (action)="openModal()">
+      <svg icon cIcon name="cilPlus"></svg>
+    </app-page-header>
 
     <c-card class="mt-3">
       <c-card-body>
@@ -100,6 +98,19 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
                   <td>{{ user.firstName }}</td>
                 </tr>
                 }
+                @if (hasError()) {
+                <tr>
+                  <td colspan="3">
+                    <app-error-state (retry)="onSearch()"></app-error-state>
+                  </td>
+                </tr>
+                } @else if (users.length === 0) {
+                <tr>
+                  <td colspan="3">
+                    <app-empty-state message="No hay usuarios registrados"></app-empty-state>
+                  </td>
+                </tr>
+                }
               </tbody>
             </table>
             <app-paginator
@@ -124,6 +135,7 @@ export class UserPage extends BaseSearchComponent {
   #confirmService = inject(ConfirmService);
   #globalNotification = inject(GlobalNotification);
   public users: User[] = [];
+  public hasError = signal(false);
   public roles: any[] = [];
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
     super(MODULES.USERS, viewContainerRef);
@@ -150,14 +162,19 @@ export class UserPage extends BaseSearchComponent {
     const subscription = this.#userService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.users = response.data.items;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.users = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response.messages);
+        this.hasError.set(true);
+        this.users = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);
