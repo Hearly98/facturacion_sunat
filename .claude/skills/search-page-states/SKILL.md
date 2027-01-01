@@ -23,7 +23,13 @@ metadata:
 - **Headers con DOS botones** (ej. `products`): `app-page-header` solo soporta un
   `actionLabel`. Ahí se conserva el `<h4>` y la fila de botones propia. Migrar solo los
   estados de tabla sí es válido (products ya lo hace), pero no el header.
-- Pantallas sin tabla (formularios, dashboards, reportes).
+- Header con toggle de vista (Cards/Tabla) + acción, como `almacen`: el header queda igual,
+  pero los estados de error/vacío sí se migran en CADA vista.
+- Páginas de flujo con PESTAÑAS ("Nueva Compra", "Nuevo Movimiento", "Nueva Venta", "Nueva
+  Guía"): la acción es una pestaña, no un botón de cabecera. Ejemplos: `purchase-main`,
+  `movimiento-main`, `sales-main`, `shipping-guide-main`. No encajan en `app-page-header`.
+- Reportes con filtros obligatorios y sin acción CRUD, como `kardex-report`.
+- Pantallas sin tabla (formularios, dashboards).
 - Pantallas cuyo `.ts` o `.html` aún no se ha revisado: leer antes de migrar.
 
 ## Critical Patterns
@@ -126,6 +132,19 @@ con la indentación que ya tiene el archivo. Si el archivo usa 2 espacios, se qu
 - [ ] `colspan` igual al número de columnas.
 - [ ] Indentación del archivo sin cambios fuera del bloque migrado.
 - [ ] Spec: casos de respuesta inválida, error de red, recuperación y DOM (ver abajo).
+- [ ] `colspan` = número de `<th>` del `thead` (cuéntalos en el archivo; no asumas). Varias
+      filas vacías venían mal: rol (3 vs 2), sucursal (4 vs 3), series (6 vs 7).
+- [ ] Antes de crear un spec, lista el DIRECTORIO del módulo (`ls <dir>`). No derives el nombre
+      del spec con `${archivo%.*}`: en `organization.page.ts` eso da `organization.spec.ts`
+      y el spec real (`organization.page.spec.ts`) quedó oculto. Si existe, EXTIÉNDELO con
+      Edit; no lo reemplaces con Write sin leerlo.
+- [ ] Antes de usar `this.#globalNotification` en la rama de error, confirma con
+      `grep -n "#globalNotification = inject" <archivo>` que ya esté inyectada. Si no está,
+      agrégala UNA vez. En `document` la inyección ya existía más abajo en la clase y al
+      agregarla de nuevo el build falló con "has already been declared": lee el archivo
+      completo (o con `grep`) antes de insertar.
+- [ ] Al cambiar un bloque de template, revisa que no quede un cierre huérfano (`</c-row>`
+      del header viejo). Pasó en `payment-method` y el build lo marcó como NG5002.
 
 ## Spec: casos mínimos
 
