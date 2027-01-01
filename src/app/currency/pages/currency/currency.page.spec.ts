@@ -6,13 +6,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { CurrencyPage } from './currency.page';
-import { CurrencyService } from '../core/services/currency.service';
-import { CurrencyNewEditModalComponent } from '../components/currency-new-edit-modal.component';
+import { CurrencyService } from '../../core/services/currency.service';
+import { CurrencyNewEditModalComponent } from '../../components/currency-new-edit-modal.component';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
-import { Currency } from '../core/models';
-import { ResponseDto } from '../../shared/models/api/response.dto';
-import { QueryResultsModel } from '../../shared/models/query/query-results.model';
+import { Currency } from '../../core/models';
+import { ResponseDto } from '@shared/models/api/response.dto';
+import { QueryResultsModel } from '@shared/models/query/query-results.model';
 
 describe('CurrencyPage', () => {
   let component: CurrencyPage;
