@@ -1,14 +1,6 @@
-<c-row class="mb-3">
-  <c-col>
-    <h4>{{ title }}</h4>
-  </c-col>
-  <c-col class="text-end">
-    <button cButton color="primary" (click)="openModal()">
-      <svg cIcon name="cilPlus"></svg>
-      Nueva Marca
-    </button>
-  </c-col>
-</c-row>
+<app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+  <svg icon cIcon name="cilPlus"></svg>
+</app-page-header>
 
 <c-card class="mb-3">
   <c-card-body>
@@ -42,23 +34,32 @@
         </tr>
       </thead>
       <tbody>
-        @for (brand of brands; track $index) {
+        @if (hasError()) {
           <tr>
-            <td>
-              <button (click)="openModal(brand.id!)" size="sm" class="me-2" cButton color="info">
-                <svg cIcon name="cilPencil"></svg>
-              </button>
-              <button (click)="onDelete(brand.id!)" size="sm" cButton color="danger">
-                <svg cIcon name="cilTrash"></svg>
-              </button>
+            <td colspan="3">
+              <app-error-state (retry)="onSearch()"></app-error-state>
             </td>
-            <td>{{ brand.code }}</td>
-            <td>{{ brand.name }}</td>
           </tr>
-        }
-        @if (brands.length === 0) {
+        } @else if (brands.length > 0) {
+          @for (brand of brands; track $index) {
+            <tr>
+              <td>
+                <button (click)="openModal(brand.id!)" size="sm" class="me-2" cButton color="info">
+                  <svg cIcon name="cilPencil"></svg>
+                </button>
+                <button (click)="onDelete(brand.id!)" size="sm" cButton color="danger">
+                  <svg cIcon name="cilTrash"></svg>
+                </button>
+              </td>
+              <td>{{ brand.code }}</td>
+              <td>{{ brand.name }}</td>
+            </tr>
+          }
+        } @else {
           <tr>
-            <td colspan="4">No se encontraron marcas</td>
+            <td colspan="3">
+              <app-empty-state message="No se encontraron marcas"></app-empty-state>
+            </td>
           </tr>
         }
       </tbody>
