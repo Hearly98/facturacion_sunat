@@ -1,14 +1,6 @@
-<c-row>
-  <c-col>
-    <h4>{{ title }}</h4>
-  </c-col>
-  <c-col class="text-end">
-    <button cButton color="primary" (click)="openModal()">
-      <svg cIcon name="cilPlus"></svg>
-      Nuevo Registro
-    </button>
-  </c-col>
-</c-row>
+<app-page-header [title]="title" actionLabel="Nuevo Registro" (action)="openModal()">
+  <svg icon cIcon name="cilPlus"></svg>
+</app-page-header>
 
 <c-card class="mt-3">
   <c-card-body>
@@ -43,7 +35,13 @@
             </tr>
           </thead>
           <tbody>
-            @if (roles.length > 0) {
+            @if (hasError()) {
+              <tr>
+                <td colspan="2">
+                  <app-error-state (retry)="onSearch()"></app-error-state>
+                </td>
+              </tr>
+            } @else if (roles.length > 0) {
               @for (rol of roles; track $index) {
                 <tr>
                   <td>
@@ -59,7 +57,9 @@
               }
             } @else {
               <tr>
-                <td colspan="3">No hay datos</td>
+                <td colspan="2">
+                  <app-empty-state message="No hay datos"></app-empty-state>
+                </td>
               </tr>
             }
           </tbody>

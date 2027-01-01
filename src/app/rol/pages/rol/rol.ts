@@ -1,4 +1,4 @@
-import { Component, Inject, inject, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Inject, inject, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import {
   ButtonDirective,
   CardBodyComponent,
@@ -23,6 +23,9 @@ import { SucursalService } from 'src/app/sucursal/core/services/sucursal.service
 import { Sucursal } from 'src/app/sucursal/core/models';
 import { GlobalNotification } from '@shared/alerts/global-notification/global-notification';
 import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-modal.service';
+import { PageHeaderComponent } from '@shared/components/page-header';
+import { ErrorStateComponent } from '@shared/components/error-state';
+import { EmptyStateComponent } from '@shared/components/empty-state';
 
 @Component({
   selector: 'app-category',
@@ -37,6 +40,9 @@ import { ConfirmService } from '@shared/confirm-modal/core/services/confirm-moda
     ReactiveFormsModule,
     RolNewEditModal,
     PaginatorComponent,
+    PageHeaderComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './rol.html',
   styleUrl: './rol.scss',
@@ -51,6 +57,7 @@ export class RolPage extends BaseSearchComponent {
   #globalNotification = inject(GlobalNotification);
   #confirmService = inject(ConfirmService);
   public roles: Rol[] = [];
+  public hasError = signal(false);
   public sucursales: Sucursal[] = [];
 
   constructor(@Inject(ViewContainerRef) viewContainerRef: ViewContainerRef) {
@@ -80,14 +87,19 @@ export class RolPage extends BaseSearchComponent {
     const subscription = this.#rolService.search(params).subscribe({
       next: (response) => {
         if (response.isValid) {
+          this.hasError.set(false);
           this.total = response.data.total;
           this.roles = response.data.items;
         } else {
-          console.error(response);
+          this.hasError.set(true);
+          this.roles = [];
+          this.#globalNotification.openAlert(response);
         }
       },
       error: (response) => {
-        console.error(response.messages);
+        this.hasError.set(true);
+        this.roles = [];
+        this.#globalNotification.openToastAlert('Error al buscar', response, 'danger');
       },
     });
     this.subscriptions.push(subscription);
