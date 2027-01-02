@@ -66,13 +66,6 @@ export const routes: Routes = [
         },
       },
       {
-        path: 'monedas',
-        loadComponent: () => import('./currency/pages/currency/currency.page').then((m) => m.CurrencyPage),
-        data: {
-          title: 'Moneda',
-        },
-      },
-      {
         path: 'productos',
         loadComponent: () => import('./products/pages/products/products').then((m) => m.Products),
         data: {

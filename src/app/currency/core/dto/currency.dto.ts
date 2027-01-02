@@ -5,16 +5,3 @@ export interface CurrencyDto {
   simbolo: string;
   activo: boolean;
 }
-
-export interface CreateCurrencyDto {
-  nombre: string;
-  codigo: string;
-  simbolo: string;
-}
-
-export interface UpdateCurrencyDto {
-  id: number;
-  nombre: string;
-  codigo: string;
-  simbolo: string;
-}
