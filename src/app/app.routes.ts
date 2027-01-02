@@ -49,23 +49,6 @@ export const routes: Routes = [
         },
       },
       {
-        path: 'tipo-documento',
-        loadComponent: () =>
-          import('./document-type/pages/document-type/document-type.page').then(
-            (m) => m.DocumentTypeComponent,
-          ),
-        data: {
-          title: 'Tipo Documentos',
-        },
-      },
-      {
-        path: 'documentos',
-        loadComponent: () => import('./document/pages/document.page').then((m) => m.DocumentPage),
-        data: {
-          title: 'Documento',
-        },
-      },
-      {
         path: 'productos',
         loadComponent: () => import('./products/pages/products/products').then((m) => m.Products),
         data: {
