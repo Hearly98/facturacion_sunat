@@ -20,12 +20,13 @@ yarn-error.log
 .settings/
 *.sublime-workspace
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+# Editor and AI tool local directories (never versioned)
+.vscode/
+.zed/
+.storybook/
+.claude/
+.kiro/
+.kilo/
 .history/*
 
 # Miscellaneous
