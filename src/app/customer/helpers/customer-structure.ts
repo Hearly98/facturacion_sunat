@@ -1,5 +1,11 @@
 export const customerStructure = [
   {
+    label: 'Tipo Documento',
+    formControlName: 'documentTypeId',
+    type: 'select',
+    col: '12',
+  },
+  {
     label: 'Nombre',
     formControlName: 'firstName',
     type: 'text',
@@ -12,9 +18,9 @@ export const customerStructure = [
     col: '12',
   },
   {
-    label: 'Tipo Documento',
-    formControlName: 'documentTypeId',
-    type: 'select',
+    label: 'Razon Social',
+    formControlName: 'businessName',
+    type: 'text',
     col: '12',
   },
   {
@@ -42,15 +48,9 @@ export const customerStructure = [
     col: '12',
   },
   {
-    label: 'Ubigeo (departamento / provincia / distrito)',
+    label: 'Ubigeo',
     formControlName: 'ubigeoCode',
     type: 'ubigeo',
-    col: '12',
-  },
-  {
-    label: 'Razon Social',
-    formControlName: 'businessName',
-    type: 'text',
     col: '12',
   },
 ];

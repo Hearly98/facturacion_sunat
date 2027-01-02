@@ -44,7 +44,7 @@ export interface UbigeoSeleccionado {
   template: `
     @if (mode() === 'inline') {
       <div class="row g-2">
-        <div class="col-md-4">
+        <div class="col-md-12">
           <select
             class="form-select"
             [id]="inputId()"
@@ -59,7 +59,7 @@ export interface UbigeoSeleccionado {
             }
           </select>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-12">
           <select
             class="form-select"
             [class.is-invalid]="invalid()"
@@ -73,7 +73,7 @@ export interface UbigeoSeleccionado {
             }
           </select>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-12">
           <select
             class="form-select"
             [class.is-invalid]="invalid()"
